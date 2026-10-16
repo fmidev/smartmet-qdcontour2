@@ -3740,6 +3740,7 @@ void get_speed_direction(const Fmi::CoordinateTransformation &transformation,
             {
               if (!globals.uvorientation)
                 direction[i][j] = fmod(180 + FmiDeg(atan2(dx[i][j], dy[i][j])), 360.0);
+              else
               {
                 auto north = Fmi::OGR::gridNorth(transformation, latlon->x(i, j), latlon->y(i, j));
                 if (north)

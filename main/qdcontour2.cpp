@@ -3671,6 +3671,102 @@ void draw_roundarrow(ImagineXr_or_NFmiImage &img, const NFmiPoint &xy, float spe
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Read the grid values of a parameter, replacing the source value with the target value
+ */
+// ----------------------------------------------------------------------
+
+void read_param_values(const std::string &theParam,
+                       float theSource,
+                       float theTarget,
+                       NFmiDataMatrix<float> &theValues)
+{
+  if (globals.queryinfo->Param(toparam(theParam)))
+  {
+    theValues = globals.queryinfo->Values();
+    theValues.Replace(theSource, theTarget);
+    globals.unitsconverter.convert(FmiParameterName(globals.queryinfo->GetParamIdent()),
+                                   theValues);
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Set the speed and direction of a grid point from the U and V components
+ */
+// ----------------------------------------------------------------------
+
+void set_grid_speed_direction(const Fmi::CoordinateTransformation &transformation,
+                              float dx,
+                              float dy,
+                              double lon,
+                              double lat,
+                              float &speed,
+                              float &direction)
+{
+  if (dx != kFloatMissing && dy != kFloatMissing)
+  {
+    speed = sqrt(dx * dx + dy * dy);
+    if (dx != 0 || dy != 0)
+    {
+      if (!globals.uvorientation)
+        direction = fmod(180 + FmiDeg(atan2(dx, dy)), 360.0);
+      else
+      {
+        auto north = Fmi::OGR::gridNorth(transformation, lon, lat);
+        if (north)
+          direction = fmod(180 + *north + FmiDeg(atan2(dx, dy)), 360.0);
+        else
+          direction = kFloatMissing;
+      }
+    }
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Read the interpolated value of a parameter, replacing the source value with the target
+ */
+// ----------------------------------------------------------------------
+
+void read_param_value(const std::string &theParam,
+                      const NFmiPoint &latlon,
+                      float theSource,
+                      float theTarget,
+                      float &theValue)
+{
+  if (globals.queryinfo->Param(toparam(theParam)))
+  {
+    theValue = globals.queryinfo->InterpolatedValue(latlon);
+    if (theValue == theSource)
+      theValue = theTarget;
+
+    theValue = globals.unitsconverter.convert(
+        FmiParameterName(globals.queryinfo->GetParamIdent()), theValue);
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The direction at a point from the U and V components
+ */
+// ----------------------------------------------------------------------
+
+float point_uv_direction(const Fmi::CoordinateTransformation &transformation,
+                         const NFmiPoint &latlon,
+                         float dx,
+                         float dy)
+{
+  if (!globals.uvorientation)
+    return fmod(180 + FmiDeg(atan2f(dx, dy)), 360.0);
+
+  auto north = Fmi::OGR::gridNorth(transformation, latlon.X(), latlon.Y());
+  if (north)
+    return fmod(180 + *north + FmiDeg(atan2f(dx, dy)), 360.0);
+  return kFloatMissing;
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Establish speed and direction in a grid
  */
 // ----------------------------------------------------------------------
@@ -3685,20 +3781,8 @@ void get_speed_direction(const Fmi::CoordinateTransformation &transformation,
 {
   if (!globals.directionparam.empty())
   {
-    if (globals.queryinfo->Param(toparam(globals.speedparam)))
-    {
-      speed = globals.queryinfo->Values();
-      speed.Replace(speed_src, speed_dst);
-      globals.unitsconverter.convert(FmiParameterName(globals.queryinfo->GetParamIdent()), speed);
-    }
-
-    if (globals.queryinfo->Param(toparam(globals.directionparam)))
-    {
-      direction = globals.queryinfo->Values();
-      direction.Replace(direction_src, direction_dst);
-      globals.unitsconverter.convert(FmiParameterName(globals.queryinfo->GetParamIdent()),
-                                     direction);
-    }
+    read_param_values(globals.speedparam, speed_src, speed_dst, speed);
+    read_param_values(globals.directionparam, direction_src, direction_dst, direction);
   }
   else
   {
@@ -3718,25 +3802,9 @@ void get_speed_direction(const Fmi::CoordinateTransformation &transformation,
       direction.Resize(dx.NX(), dy.NY(), kFloatMissing);
       for (size_t j = 0; j < dx.NY(); j++)
         for (size_t i = 0; i < dx.NX(); i++)
-        {
-          if (dx[i][j] != kFloatMissing && dy[i][j] != kFloatMissing)
-          {
-            speed[i][j] = sqrt(dx[i][j] * dx[i][j] + dy[i][j] * dy[i][j]);
-            if (dx[i][j] != 0 || dy[i][j] != 0)
-            {
-              if (!globals.uvorientation)
-                direction[i][j] = fmod(180 + FmiDeg(atan2(dx[i][j], dy[i][j])), 360.0);
-              else
-              {
-                auto north = Fmi::OGR::gridNorth(transformation, latlon->x(i, j), latlon->y(i, j));
-                if (north)
-                  direction[i][j] = fmod(180 + *north + FmiDeg(atan2(dx[i][j], dy[i][j])), 360.0);
-                else
-                  direction[i][j] = kFloatMissing;
-              }
-            }
-          }
-        }
+          set_grid_speed_direction(
+              transformation, dx[i][j], dy[i][j], latlon->x(i, j), latlon->y(i, j), speed[i][j],
+              direction[i][j]);
     }
   }
 }
@@ -3760,24 +3828,8 @@ void get_speed_direction(const Fmi::CoordinateTransformation &transformation,
 
   if (!globals.directionparam.empty())
   {
-    if (globals.queryinfo->Param(toparam(globals.directionparam)))
-    {
-      direction = globals.queryinfo->InterpolatedValue(latlon);
-      if (direction == direction_src)
-        direction = direction_dst;
-
-      direction = globals.unitsconverter.convert(
-          FmiParameterName(globals.queryinfo->GetParamIdent()), direction);
-    }
-
-    if (globals.queryinfo->Param(toparam(globals.speedparam)))
-    {
-      speed = globals.queryinfo->InterpolatedValue(latlon);
-      if (speed == speed_src)
-        speed = speed_dst;
-      speed = globals.unitsconverter.convert(FmiParameterName(globals.queryinfo->GetParamIdent()),
-                                             speed);
-    }
+    read_param_value(globals.directionparam, latlon, direction_src, direction_dst, direction);
+    read_param_value(globals.speedparam, latlon, speed_src, speed_dst, speed);
     globals.queryinfo->Param(toparam(globals.directionparam));
   }
 
@@ -3795,18 +3847,7 @@ void get_speed_direction(const Fmi::CoordinateTransformation &transformation,
     {
       speed = sqrt(dx * dx + dy * dy);
       if (dx != 0 || dy != 0)
-      {
-        if (!globals.uvorientation)
-          direction = fmod(180 + FmiDeg(atan2f(dx, dy)), 360.0);
-        else
-        {
-          auto north = Fmi::OGR::gridNorth(transformation, latlon.X(), latlon.Y());
-          if (north)
-            direction = fmod(180 + *north + FmiDeg(atan2f(dx, dy)), 360.0);
-          else
-            direction = kFloatMissing;
-        }
-      }
+        direction = point_uv_direction(transformation, latlon, dx, dy);
     }
   }
 }

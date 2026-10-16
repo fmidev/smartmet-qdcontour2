@@ -3826,6 +3826,94 @@ void get_speed_direction(const Fmi::CoordinateTransformation &transformation,
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief The direction of the grid north at the point if U/V orientation is used, otherwise zero
+ */
+// ----------------------------------------------------------------------
+
+std::optional<double> arrow_north(const Fmi::CoordinateTransformation &transformation,
+                                  const NFmiPoint &latlon)
+{
+  if (globals.uvorientation)
+    return Fmi::OGR::gridNorth(transformation, latlon.X(), latlon.Y());
+  return 0.0;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Render a wind arrow of the configured type at the given image point
+ *
+ * The speed and direction type is a template parameter to keep the arithmetic of the callers.
+ */
+// ----------------------------------------------------------------------
+
+template <typename T>
+void render_wind_arrow(ImagineXr_or_NFmiImage &img,
+                       const NFmiPath &theArrow,
+                       const NFmiPoint &xy0,
+                       const NFmiPoint &latlon,
+                       T speed,
+                       T dir,
+                       double north)
+{
+  if (globals.arrowfile == "roundarrow")
+  {
+    draw_roundarrow(img, xy0, speed, -dir - north + 180);
+  }
+  else
+  {
+    if (globals.arrowfile == "meteorological")
+    {
+      NFmiPath strokes;
+      NFmiPath flags;
+
+      strokes.Add(GramTools::metarrowlines(speed, latlon));
+      flags.Add(GramTools::metarrowflags(speed, latlon));
+
+      if (speed > 0 && speed != kFloatMissing)
+      {
+        strokes.Scale(globals.windarrowscaleA * log10(globals.windarrowscaleB * speed + 1) +
+                      globals.windarrowscaleC);
+        flags.Scale(globals.windarrowscaleA * log10(globals.windarrowscaleB * speed + 1) +
+                    globals.windarrowscaleC);
+      }
+
+      strokes.Scale(globals.arrowscale);
+      strokes.Rotate(-dir - north + 180);
+      strokes.Translate(static_cast<float>(xy0.X()), static_cast<float>(xy0.Y()));
+
+      flags.Scale(globals.arrowscale);
+      flags.Rotate(-dir - north + 180);
+      flags.Translate(static_cast<float>(xy0.X()), static_cast<float>(xy0.Y()));
+
+      ArrowStyle style = globals.getArrowStroke(speed);
+      strokes.Stroke(img, style.width, style.color, style.rule);
+      flags.Fill(img, style.color, style.rule);
+    }
+    else
+    {
+      NFmiPath arrowpath;
+      arrowpath.Add(theArrow);
+
+      if (speed > 0 && speed != kFloatMissing)
+        arrowpath.Scale(globals.windarrowscaleA * log10(globals.windarrowscaleB * speed + 1) +
+                        globals.windarrowscaleC);
+      arrowpath.Scale(globals.arrowscale);
+      arrowpath.Rotate(-dir - north + 180);
+      arrowpath.Translate(static_cast<float>(xy0.X()), static_cast<float>(xy0.Y()));
+
+      // And render it
+
+      ArrowStyle fillstyle = globals.getArrowFill(speed);
+      arrowpath.Fill(img, fillstyle.color, fillstyle.rule);
+
+      ArrowStyle strokestyle = globals.getArrowStroke(speed);
+      arrowpath.Stroke(img, strokestyle.width, strokestyle.color, strokestyle.rule);
+    }
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Draw the listed wind arrow points
  */
 // ----------------------------------------------------------------------
@@ -3868,72 +3956,14 @@ void draw_wind_arrows_points(ImagineXr_or_NFmiImage &img,
 
     // Direction calculations
 
-    std::optional<double> north;
-    if (globals.uvorientation)
-      north = Fmi::OGR::gridNorth(transformation, latlon.X(), latlon.Y());
-    else
-      north = 0.0;
+    const std::optional<double> north = arrow_north(transformation, latlon);
 
     if (!north)
       continue;
 
     // Render the arrow
 
-    if (globals.arrowfile == "roundarrow")
-    {
-      draw_roundarrow(img, xy0, speed, -dir - *north + 180);
-    }
-    else
-    {
-      if (globals.arrowfile == "meteorological")
-      {
-        NFmiPath strokes;
-        NFmiPath flags;
-
-        strokes.Add(GramTools::metarrowlines(speed, latlon));
-        flags.Add(GramTools::metarrowflags(speed, latlon));
-
-        if (speed > 0 && speed != kFloatMissing)
-        {
-          strokes.Scale(globals.windarrowscaleA * log10(globals.windarrowscaleB * speed + 1) +
-                        globals.windarrowscaleC);
-          flags.Scale(globals.windarrowscaleA * log10(globals.windarrowscaleB * speed + 1) +
-                      globals.windarrowscaleC);
-        }
-
-        strokes.Scale(globals.arrowscale);
-        strokes.Rotate(-dir - *north + 180);
-        strokes.Translate(static_cast<float>(xy0.X()), static_cast<float>(xy0.Y()));
-
-        flags.Scale(globals.arrowscale);
-        flags.Rotate(-dir - *north + 180);
-        flags.Translate(static_cast<float>(xy0.X()), static_cast<float>(xy0.Y()));
-
-        ArrowStyle style = globals.getArrowStroke(speed);
-        strokes.Stroke(img, style.width, style.color, style.rule);
-        flags.Fill(img, style.color, style.rule);
-      }
-      else
-      {
-        NFmiPath arrowpath;
-        arrowpath.Add(theArrow);
-
-        if (speed > 0 && speed != kFloatMissing)
-          arrowpath.Scale(globals.windarrowscaleA * log10(globals.windarrowscaleB * speed + 1) +
-                          globals.windarrowscaleC);
-        arrowpath.Scale(globals.arrowscale);
-        arrowpath.Rotate(-dir - *north + 180);
-        arrowpath.Translate(static_cast<float>(xy0.X()), static_cast<float>(xy0.Y()));
-
-        // And render it
-
-        ArrowStyle fillstyle = globals.getArrowFill(speed);
-        arrowpath.Fill(img, fillstyle.color, fillstyle.rule);
-
-        ArrowStyle strokestyle = globals.getArrowStroke(speed);
-        arrowpath.Stroke(img, strokestyle.width, strokestyle.color, strokestyle.rule);
-      }
-    }
+    render_wind_arrow(img, theArrow, xy0, latlon, speed, dir, *north);
   }
 }
 
@@ -4044,72 +4074,14 @@ void draw_wind_arrows_grid(ImagineXr_or_NFmiImage &img,
 
       const auto latlon = grid->GridToLatLon(x, y);
 
-      std::optional<double> north;
-      if (globals.uvorientation)
-        north = Fmi::OGR::gridNorth(wgs84transformation, latlon.X(), latlon.Y());
-      else
-        north = 0.0;
+      const std::optional<double> north = arrow_north(wgs84transformation, latlon);
 
       if (!north)
         continue;
 
       // Render the arrow
 
-      if (globals.arrowfile == "roundarrow")
-      {
-        draw_roundarrow(img, xy0, speed, -dir - *north + 180);
-      }
-      else
-      {
-        if (globals.arrowfile == "meteorological")
-        {
-          NFmiPath strokes;
-          NFmiPath flags;
-
-          strokes.Add(GramTools::metarrowlines(speed, latlon));
-          flags.Add(GramTools::metarrowflags(speed, latlon));
-
-          if (speed > 0 && speed != kFloatMissing)
-          {
-            strokes.Scale(globals.windarrowscaleA * log10(globals.windarrowscaleB * speed + 1) +
-                          globals.windarrowscaleC);
-            flags.Scale(globals.windarrowscaleA * log10(globals.windarrowscaleB * speed + 1) +
-                        globals.windarrowscaleC);
-          }
-
-          strokes.Scale(globals.arrowscale);
-          strokes.Rotate(-dir - *north + 180);
-          strokes.Translate(static_cast<float>(xy0.X()), static_cast<float>(xy0.Y()));
-
-          flags.Scale(globals.arrowscale);
-          flags.Rotate(-dir - *north + 180);
-          flags.Translate(static_cast<float>(xy0.X()), static_cast<float>(xy0.Y()));
-
-          ArrowStyle style = globals.getArrowStroke(speed);
-          strokes.Stroke(img, style.width, style.color, style.rule);
-          flags.Fill(img, style.color, style.rule);
-        }
-        else
-        {
-          NFmiPath arrowpath;
-          arrowpath.Add(theArrow);
-
-          if (speed > 0 && speed != kFloatMissing)
-            arrowpath.Scale(globals.windarrowscaleA * log10(globals.windarrowscaleB * speed + 1) +
-                            globals.windarrowscaleC);
-          arrowpath.Scale(globals.arrowscale);
-          arrowpath.Rotate(-dir - *north + 180);
-          arrowpath.Translate(static_cast<float>(xy0.X()), static_cast<float>(xy0.Y()));
-
-          // And render it
-
-          ArrowStyle fillstyle = globals.getArrowFill(speed);
-          arrowpath.Fill(img, fillstyle.color, fillstyle.rule);
-
-          ArrowStyle strokestyle = globals.getArrowStroke(speed);
-          arrowpath.Stroke(img, strokestyle.width, strokestyle.color, strokestyle.rule);
-        }
-      }
+      render_wind_arrow(img, theArrow, xy0, latlon, speed, dir, *north);
     }
 }
 
@@ -4162,73 +4134,35 @@ void draw_wind_arrows_pixelgrid(ImagineXr_or_NFmiImage &img,
 
       // Direction calculations
 
-      std::optional<double> north;
-      if (globals.uvorientation)
-        north = Fmi::OGR::gridNorth(transformation, latlon.X(), latlon.Y());
-      else
-        north = 0.0;
+      const std::optional<double> north = arrow_north(transformation, latlon);
 
       if (!north)
         continue;
 
       // Render the arrow
 
-      if (globals.arrowfile == "roundarrow")
-      {
-        draw_roundarrow(img, xy0, speed, -dir - *north + 180);
-      }
-      else
-      {
-        if (globals.arrowfile == "meteorological")
-        {
-          NFmiPath strokes;
-          NFmiPath flags;
-
-          strokes.Add(GramTools::metarrowlines(speed, latlon));
-          flags.Add(GramTools::metarrowflags(speed, latlon));
-
-          if (speed > 0 && speed != kFloatMissing)
-          {
-            strokes.Scale(globals.windarrowscaleA * log10(globals.windarrowscaleB * speed + 1) +
-                          globals.windarrowscaleC);
-            flags.Scale(globals.windarrowscaleA * log10(globals.windarrowscaleB * speed + 1) +
-                        globals.windarrowscaleC);
-          }
-
-          strokes.Scale(globals.arrowscale);
-          strokes.Rotate(-dir - *north + 180);
-          strokes.Translate(static_cast<float>(xy0.X()), static_cast<float>(xy0.Y()));
-
-          flags.Scale(globals.arrowscale);
-          flags.Rotate(-dir - *north + 180);
-          flags.Translate(static_cast<float>(xy0.X()), static_cast<float>(xy0.Y()));
-
-          ArrowStyle style = globals.getArrowStroke(speed);
-          strokes.Stroke(img, style.width, style.color, style.rule);
-          flags.Fill(img, style.color, style.rule);
-        }
-        else
-        {
-          NFmiPath arrowpath;
-          arrowpath.Add(theArrow);
-
-          if (speed > 0 && speed != kFloatMissing)
-            arrowpath.Scale(globals.windarrowscaleA * log10(globals.windarrowscaleB * speed + 1) +
-                            globals.windarrowscaleC);
-          arrowpath.Scale(globals.arrowscale);
-          arrowpath.Rotate(-dir - *north + 180);
-          arrowpath.Translate(static_cast<float>(xy0.X()), static_cast<float>(xy0.Y()));
-
-          // And render it
-
-          ArrowStyle fillstyle = globals.getArrowFill(speed);
-          arrowpath.Fill(img, fillstyle.color, fillstyle.rule);
-
-          ArrowStyle strokestyle = globals.getArrowStroke(speed);
-          arrowpath.Stroke(img, strokestyle.width, strokestyle.color, strokestyle.rule);
-        }
-      }
+      render_wind_arrow(img, theArrow, xy0, latlon, speed, dir, *north);
     }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Select the first querydata in which the parameter is usable
+ */
+// ----------------------------------------------------------------------
+
+bool select_usable_queryinfo(FmiParameterName param)
+{
+  bool ok = false;
+  for (unsigned int qi = 0; qi < globals.querystreams.size(); qi++)
+  {
+    globals.queryinfo = globals.querystreams[qi];
+    globals.queryinfo->Param(param);
+    ok = globals.queryinfo->IsParamUsable();
+    if (ok)
+      break;
+  }
+  return ok;
 }
 
 // ----------------------------------------------------------------------
@@ -4239,82 +4173,74 @@ void draw_wind_arrows_pixelgrid(ImagineXr_or_NFmiImage &img,
 
 void draw_wind_arrows(ImagineXr_or_NFmiImage &img, const NFmiArea &theArea)
 {
-  if ((!globals.arrowpoints.empty() || (globals.windarrowdx > 0 && globals.windarrowdy > 0) ||
-       (globals.windarrowsxydx > 0 && globals.windarrowsxydy > 0)) &&
-      (!globals.arrowfile.empty()))
+  if (!((!globals.arrowpoints.empty() || (globals.windarrowdx > 0 && globals.windarrowdy > 0) ||
+         (globals.windarrowsxydx > 0 && globals.windarrowsxydy > 0)) &&
+        (!globals.arrowfile.empty())))
+    return;
+
+  FmiParameterName param;
+  std::string name;
+  if (!globals.directionparam.empty())
   {
-    FmiParameterName param;
-    std::string name;
-    if (!globals.directionparam.empty())
-    {
-      param = toparam(globals.directionparam);
-      name = globals.directionparam;
-    }
-    else
-    {
-      param = toparam(globals.speedxcomponent);
-      name = globals.speedxcomponent;
-    }
-
-    if (param == kFmiBadParameter)
-      throw runtime_error("Unknown parameter " + name);
-
-    // Find the proper queryinfo to be used
-
-    bool ok = false;
-    for (unsigned int qi = 0; qi < globals.querystreams.size(); qi++)
-    {
-      globals.queryinfo = globals.querystreams[qi];
-      globals.queryinfo->Param(param);
-      ok = globals.queryinfo->IsParamUsable();
-      if (ok)
-        break;
-    }
-
-    if (!ok)
-      throw runtime_error("Parameter is not usable: " + name);
-
-    // Read the arrow definition
-
-    NFmiPath arrowpath;
-    if (globals.arrowfile != "meteorological" && globals.arrowfile != "roundarrow")
-    {
-      const string &arr = globals.itsArrowCache.find(globals.arrowfile);
-      arrowpath.Add(arr);
-    }
-
-    // Establish data replacement values
-
-    list<ContourSpec>::iterator piter;
-    list<ContourSpec>::iterator pbegin = globals.specs.begin();
-    list<ContourSpec>::iterator pend = globals.specs.end();
-
-    float direction_src = kFloatMissing;
-    float direction_dst = kFloatMissing;
-    float speed_src = kFloatMissing;
-    float speed_dst = kFloatMissing;
-
-    for (piter = pbegin; piter != pend; ++piter)
-    {
-      if (piter->param() == globals.directionparam && piter->replace())
-      {
-        direction_src = piter->replaceSourceValue();
-        direction_dst = piter->replaceTargetValue();
-      }
-      else if (piter->param() == globals.speedparam && piter->replace())
-      {
-        speed_src = piter->replaceSourceValue();
-        speed_dst = piter->replaceTargetValue();
-      }
-    }
-
-    draw_wind_arrows_points(
-        img, theArea, arrowpath, direction_src, direction_dst, speed_src, speed_dst);
-    draw_wind_arrows_grid(
-        img, theArea, arrowpath, direction_src, direction_dst, speed_src, speed_dst);
-    draw_wind_arrows_pixelgrid(
-        img, theArea, arrowpath, direction_src, direction_dst, speed_src, speed_dst);
+    param = toparam(globals.directionparam);
+    name = globals.directionparam;
   }
+  else
+  {
+    param = toparam(globals.speedxcomponent);
+    name = globals.speedxcomponent;
+  }
+
+  if (param == kFmiBadParameter)
+    throw runtime_error("Unknown parameter " + name);
+
+  // Find the proper queryinfo to be used
+
+  bool ok = select_usable_queryinfo(param);
+
+  if (!ok)
+    throw runtime_error("Parameter is not usable: " + name);
+
+  // Read the arrow definition
+
+  NFmiPath arrowpath;
+  if (globals.arrowfile != "meteorological" && globals.arrowfile != "roundarrow")
+  {
+    const string &arr = globals.itsArrowCache.find(globals.arrowfile);
+    arrowpath.Add(arr);
+  }
+
+  // Establish data replacement values
+
+  list<ContourSpec>::iterator piter;
+  list<ContourSpec>::iterator pbegin = globals.specs.begin();
+  list<ContourSpec>::iterator pend = globals.specs.end();
+
+  float direction_src = kFloatMissing;
+  float direction_dst = kFloatMissing;
+  float speed_src = kFloatMissing;
+  float speed_dst = kFloatMissing;
+
+  for (piter = pbegin; piter != pend; ++piter)
+  {
+    if (piter->param() == globals.directionparam && piter->replace())
+    {
+      direction_src = piter->replaceSourceValue();
+      direction_dst = piter->replaceTargetValue();
+    }
+    else if (piter->param() == globals.speedparam && piter->replace())
+    {
+      speed_src = piter->replaceSourceValue();
+      speed_dst = piter->replaceTargetValue();
+    }
+  }
+
+  draw_wind_arrows_points(
+      img, theArea, arrowpath, direction_src, direction_dst, speed_src, speed_dst);
+  draw_wind_arrows_grid(
+      img, theArea, arrowpath, direction_src, direction_dst, speed_src, speed_dst);
+  draw_wind_arrows_pixelgrid(
+      img, theArea, arrowpath, direction_src, direction_dst, speed_src, speed_dst);
 }
 
 // ----------------------------------------------------------------------

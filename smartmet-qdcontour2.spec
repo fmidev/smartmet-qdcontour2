@@ -2,7 +2,7 @@
 %define RPMNAME smartmet-%{BINNAME}
 Summary: %{BINNAME}
 Name: %{RPMNAME}
-Version: 26.10.16
+Version: 26.10.17
 Release: 1%{?dist}.fmi
 License: FMI
 Group: Development/Tools
@@ -33,7 +33,7 @@ BuildRequires: libpng-devel
 BuildRequires: gdal312-devel
 BuildRequires: smartmet-library-macgyver-devel >= 26.10.16
 BuildRequires: smartmet-library-imagine2-devel >= 26.10.16
-BuildRequires: smartmet-library-imagine2 >= 26.10.16
+BuildRequires: smartmet-library-imagine2 >= 26.10.17
 BuildRequires: smartmet-library-newbase-devel >= 26.10.16
 BuildRequires: smartmet-library-gis-devel >= 26.10.16
 BuildRequires: smartmet-library-trax-devel >= 26.10.16
@@ -48,15 +48,15 @@ Requires: cairomm
 Requires: freetype
 Requires: libjpeg
 Requires: libpng
-Requires: smartmet-library-imagine2 >= 26.10.16
-Requires: smartmet-library-newbase >= 26.10.16
-Requires: smartmet-library-trax >= 26.10.16
+Requires: smartmet-library-imagine2 >= 26.10.17
+Requires: smartmet-library-newbase >= 26.10.17
+Requires: smartmet-library-trax >= 26.10.17
 Requires: xorg-x11-fonts-misc
 Requires: zlib
 Provides: qdcontour2
 #TestRequires: gcc-c++
 #TestRequires: smartmet-library-macgyver-devel >= 26.10.16
-#TestRequires: smartmet-library-trax >= 26.10.16
+#TestRequires: smartmet-library-trax >= 26.10.17
 #TestRequires: smartmet-fonts
 #TestRequires: smartmet-utils-devel >= 26.6.24
 #TestRequires: smartmet-library-newbase-devel
@@ -90,6 +90,10 @@ rm -rf $RPM_BUILD_ROOT
 
 
 %changelog
+* Sat Oct 17 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.10.17-1.fmi
+- get_speed_direction: apply the grid north correction only with U/V orientation
+- Split functions with a cognitive complexity above 25 into smaller helpers, no functional changes
+
 * Fri Oct 16 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.10.16-1.fmi
 - Image sizes are rounded with std::lround
 - Fixed compiler warnings and clang-tidy findings (unused code, unreachable code, empty statements, member initialization, parameter passing, noexcept), no functional changes

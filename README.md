@@ -14,7 +14,7 @@ Note: For server-side rendering, the [WMS plugin](https://github.com/fmidev/smar
 - Shapefile-based map background rendering
 - Weather symbol rendering
 - Configurable fonts, colors, and styling
-- Raster image output (PNG, JPEG)
+- Image output in PNG, JPEG, GIF, PDF, PS/EPS and SVG formats
 
 ## Documentation
 
@@ -25,7 +25,9 @@ Detailed configuration reference is available in [docs/qdcontour.txt](docs/qdcon
 - [smartmet-library-newbase](https://github.com/fmidev/smartmet-library-newbase) — QueryData format
 - [smartmet-library-gis](https://github.com/fmidev/smartmet-library-gis) — GIS operations
 - [smartmet-library-imagine2](https://github.com/fmidev/smartmet-library-imagine2) — image rendering
-- [smartmet-library-giza](https://github.com/fmidev/smartmet-library-giza) — color mapping
+- [smartmet-library-trax](https://github.com/fmidev/smartmet-library-trax) — contouring
+- [smartmet-library-macgyver](https://github.com/fmidev/smartmet-library-macgyver) — utilities
+- cairomm — Cairo rendering backend
 
 ## License
 

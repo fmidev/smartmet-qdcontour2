@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What is qdcontour2
 
-A command-line tool that reads a control file (conf script) and generates weather map images by contouring QueryData and rendering shapefiles. Successor to `smartmet-qdcontour`, built on the `imagine2` (Cairo-based) rendering library. Produces PNG, JPEG, PDF, PS, EPS, and SVG output.
+A command-line tool that reads a control file (conf script) and generates weather map images by contouring QueryData and rendering shapefiles. Successor to `smartmet-qdcontour`, built on the `imagine2` (Cairo-based) rendering library. Produces PNG, JPEG, GIF, PDF, PS, EPS, and SVG output.
 
 ## Build commands
 

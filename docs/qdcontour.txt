@@ -30,7 +30,6 @@
   <li>\ref multipledatas_section</li>
   <li>\ref filename_section</hare/li>
   <li>\ref contour_section</li>
-  <li>\ref contourmask_section</li>
   <li>\ref contourlabel_section</li>
   <li>\ref symbol_section</li>
   <li>\ref pressure_section</li>
@@ -361,7 +360,7 @@ command
 \code
 format [format]
 \endcode
-where format is one of png, jpeg, gif or wbmp.
+where format is one of png, jpeg, gif, wbmp, pdf, ps, eps or svg.
 
 The prefix and suffix are by default null strings, but can
 be modified with the commands
@@ -376,6 +375,13 @@ the string is used can be modified with the command
 \code
 timestamp [0/1]
 \endcode
+The format of the timestamp can be controlled using the command
+\code
+timestampformat [value]
+\endcode
+where <em>value</em> is a sum of the individual fields as described by
+the NFmiStaticTime class: YY=1, YYYY=2, MM=4, DD=8, HH=16, MI=32 and SS=64.
+The default is YYYYMMDDHHMI, which equals 62.
 Finally, the files must be stored in some directory, which
 is controlled with
 \code
@@ -417,6 +423,11 @@ interpolation.
 One should remember, that the latest defined <em>strokerule</em>
 is the one to be used for each <em>contourline</em>.
 
+The width of the contour lines can be controlled with
+\code
+contourlinewidth [value]
+\endcode
+
 Alternatively, one may specify some values intervals to be filled
 with the desired colors by repeatedly applying the command
 \code
@@ -457,25 +468,6 @@ There is no similar <em>patternfills</em> equivalent as before, as
 interpolation between the start and end patterns would rarely make
 sense.
 
-\subsection contourmask_section Masking contour fills
-
-One can intersect contour fills with a polygon mask based
-on any other parameter by using the command
-\code
-contourmask <parameter> <lo> <hi>
-\endcode
-The limits work as in the \c contourfill command. For example,
-one can fill areas only in positive temperature areas with
-\code
-contourmask Temperature 0 -
-\endcode
-The mask is effective for all subsequent parameter definitions until
-until cleared with
-\code
-clear contourmask
-\endcode
-The mask has no effect on contourlines.
-
 \subsection contourlabel_section Labeling the contours
 
 To label certain contours one may use the commands
@@ -492,11 +484,15 @@ contourlabelfont [font]         # default = misc/5x8.pcf.gz:5x8
 contourlabelcolor [color]       # default = black
 contourlabelbackground [color]  # default = #20B4B4B4
 contourlabelmargin [dx] [dy]    # default = 2 2
+contourlabelimagemargin [dx] [dy]   # default = 20 20
 
 contourlabelmindistsamevalue [value]		# default = 200
 contourlabelmindistdifferentvalue [value]	# default = 30
 contourlabelmindistdifferentparam [value]	# default = 30
 \endcode
+
+The \c contourlabelimagemargin command sets the minimum distance of
+the labels from the image borders.
 
 The text drawn for a single contour line can be changed with
 \code
@@ -558,25 +554,57 @@ pair when rendering arrows using the commands
 directionparam [parametername]
 speedparam [parametername]
 \endcode
+or alternatively with
+\code
+speedcomponents [parametername U] [parametername V]
+\endcode
 The default values are <em>WindDirection</em> and <em>WindSpeedMS</em>
 respectively.
+
+By default the U- and V-components are assumed to be oriented along
+the data grid, that is, their up-direction is grid north, not true north
+as when direction and speed is used, and the wind direction is corrected
+for the direction of grid north at each location. If the components are
+oriented to true north and east instead, the grid north correction can
+be disabled with
+\code
+uvorientation 0
+\endcode
+The default is <em>uvorientation 1</em>.
 
 The arrow to be drawn at each location is defined with the commands
 \code
 arrowpath [filename]
 arrowpath meteorological
+arrowpath roundarrow
 \endcode
 where <em>filename</em> contains an SVG-style (limited) path definition,
 which will be rotated according to the direction parameter. Specifying
 <em>meteorological</em> arrow will let qdcontour automatically calculate
 the suitable meteorological arrow. The arrow does not at the moment fully
 comply with the specifications, no flag is generated from speeds above 25 m/s.
+The <em>roundarrow</em> type consists of a circle with a triangle pointing
+at the correct direction.
 
 The arrow is rendered according to the rules specified by
 \code
 arrowfill [color] [blendrule]
 arrowstroke [color] [blendrule]
+arrowfill [lolimit] [hilimit] [color] [blendrule]
+arrowstroke [lolimit] [hilimit] [color] [blendrule]
+arrowlinewidth [width]
 \endcode
+Meteorological wind arrows are only stroked, not filled. Using the
+generic setting without limits causes all range specific settings to
+be erased. Round arrows are instead customized with the commands
+\code
+roundarrowfill [lo] [hi] [circlecolor] [trianglecolor]
+roundarrowstroke [lo] [hi] [circlecolor] [trianglecolor]
+roundarrowsize [lo] [hi] [circleradius] [triangledistance] [trianglewidth] [triangleangle]
+\endcode
+The default size values are 9, 8, 9 and 60 respectively. The settings
+can be reset with <em>clear roundarrow</em>.
+
 The size of the arrow is principally determined by
 \code
 arrowscale [scalefactor]
@@ -693,7 +721,6 @@ labelcolor [color]		      (default black)
 labelrule [rule]		      (default OnOpaque)
 labelalign [alignment]                (default Center)
 labelformat [format]                  (default is "%.1f", - implies no output)
-labelangle [angle]                    (default 0)
 labelmissing [label]                  (default is -, disable with none)
 \endcode
 The <em>format</em> is the format string of a sprintf command for
@@ -776,6 +803,18 @@ The extra image setting can be cleared using
 \code
 combine none
 \endcode
+Alternatively one may overlay an image once a specific parameter
+has been processed by using
+\code
+overlay [parametername] [imagefile]
+\endcode
+The overlay can be cleared with <em>overlay none</em> or <em>overlay -</em>.
+
+Meridians and parallels may be rendered using the command
+\code
+graticule [lon1] [lon2] [dx] [lat1] [lat2] [dy] [color]
+\endcode
+and disabled with <em>clear graticule</em>.
 
 \subsection contourcache_section Caching contours for speed
 
@@ -1607,14 +1646,26 @@ clear contours
 
 \subsection deprecated_section Deprecated features
 
+The following commands are deprecated, but still accepted. The
+<em>contourdepth</em>, <em>gamma</em>, <em>contourtriangles</em> and
+<em>imagecache</em> commands have no effect.
 \code
-querydatalevel [level]
 contourdepth [depth]
 draw imagemap [fieldname] [filename]
 labelfile [filename]
+hilimit [value]
+gamma [value]
+contourtriangles [0/1]
+imagecache [0/1]
+\endcode
+The following commands have been removed and are reported as unknown
+commands:
+\code
+querydatalevel [level]
 labelstroke
 labelfill
-hilimit [value]
+contourmask [parameter] [lo] [hi]
+labelangle [angle]
 \endcode
 
  */

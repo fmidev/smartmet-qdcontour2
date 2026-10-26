@@ -2,7 +2,7 @@
 %define RPMNAME smartmet-%{BINNAME}
 Summary: %{BINNAME}
 Name: %{RPMNAME}
-Version: 26.10.17
+Version: 26.10.26
 Release: 1%{?dist}.fmi
 License: FMI
 Group: Development/Tools
@@ -90,6 +90,9 @@ rm -rf $RPM_BUILD_ROOT
 
 
 %changelog
+* Mon Oct 26 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.10.26-1.fmi
+- draw_wind_arrows_grid: the arrow of one grid point extracted (cognitive complexity 26)
+
 * Sat Oct 17 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.10.17-1.fmi
 - get_speed_direction: apply the grid north correction only with U/V orientation
 - Split functions with a cognitive complexity above 25 into smaller helpers, no functional changes

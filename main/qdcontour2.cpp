@@ -3997,6 +3997,91 @@ void draw_wind_arrows_points(ImagineXr_or_NFmiImage &img,
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Is the point way outside the image?
+ */
+// ----------------------------------------------------------------------
+
+bool far_outside_image(const NFmiPoint &xy, const ImagineXr_or_NFmiImage &img)
+{
+  const int safetymargin = 50;
+  return (xy.X() < -safetymargin || xy.Y() < -safetymargin ||
+          xy.X() > img.Width() + safetymargin || xy.Y() > img.Height() + safetymargin);
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Draw the wind arrow at a fractional grid point
+ */
+// ----------------------------------------------------------------------
+
+void draw_grid_wind_arrow(ImagineXr_or_NFmiImage &img,
+                          const NFmiArea &theArea,
+                          const NFmiPath &theArrow,
+                          const Fmi::CoordinateTransformation &wgs84transformation,
+                          const Fmi::CoordinateMatrix &coordinates,
+                          const NFmiDataMatrix<float> &speedvalues,
+                          const NFmiDataMatrix<float> &dirvalues,
+                          float x,
+                          float y)
+{
+  // The start point
+
+  const int i = static_cast<int>(floor(x));
+  const int j = static_cast<int>(floor(y));
+
+  NFmiPoint xy = NFmiInterpolation::BiLinear(x - i,
+                                             y - j,
+                                             coordinates(i, j + 1),
+                                             coordinates(i + 1, j + 1),
+                                             coordinates(i, j),
+                                             coordinates(i + 1, j));
+
+  NFmiPoint xy0 = theArea.WorldXYToXY(xy);
+
+  // Skip rendering if the start point is masked or way outside the image
+  if (IsMasked(xy0, globals.mask) || far_outside_image(xy0, img))
+    return;
+
+  // Render the arrow
+
+  double dir = NFmiInterpolation::ModBiLinear(x - i,
+                                              y - j,
+                                              dirvalues.At(i, j + 1, kFloatMissing),
+                                              dirvalues.At(i + 1, j + 1, kFloatMissing),
+                                              dirvalues.At(i, j, kFloatMissing),
+                                              dirvalues.At(i + 1, j, kFloatMissing),
+                                              360);
+
+  if (dir == kFloatMissing)  // ignore missing
+    return;
+
+  double speed = NFmiInterpolation::BiLinear(x - i,
+                                             y - j,
+                                             speedvalues.At(i, j + 1, kFloatMissing),
+                                             speedvalues.At(i + 1, j + 1, kFloatMissing),
+                                             speedvalues.At(i, j, kFloatMissing),
+                                             speedvalues.At(i + 1, j, kFloatMissing));
+
+  const bool speedok = (speedvalues.NX() != 0 && speedvalues.NY() != 0);
+  if (speedok && speed == kFloatMissing)  // ignore missing
+    return;
+
+  // Direction calculations
+
+  const auto latlon = globals.queryinfo->Grid()->GridToLatLon(x, y);
+
+  const std::optional<double> north = arrow_north(wgs84transformation, latlon);
+
+  if (!north)
+    return;
+
+  // Render the arrow
+
+  render_wind_arrow(img, theArrow, xy0, latlon, speed, dir, *north);
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Draw the data gridded wind arrow points
  */
 // ----------------------------------------------------------------------
@@ -4030,8 +4115,6 @@ void draw_wind_arrows_grid(ImagineXr_or_NFmiImage &img,
   if (dirvalues.NX() == 0 || dirvalues.NY() == 0)
     return;
 
-  bool speedok = (speedvalues.NX() != 0 && speedvalues.NY() != 0);
-
   // Data coordinates to target area worldxy coordinates
 
   auto coordinates = globals.queryinfo->CoordinateMatrix();
@@ -4039,78 +4122,20 @@ void draw_wind_arrows_grid(ImagineXr_or_NFmiImage &img,
   Fmi::CoordinateTransformation transformation(globals.queryinfo->SpatialReference(),
                                                theArea.SpatialReference());
 
-  auto ocoordinates = coordinates;
-
   if (!coordinates.transform(transformation))
     return;
 
-  // Needed for grid to latlon conversions
-  const auto *grid = globals.queryinfo->Grid();
-
   for (float y = 0; y <= coordinates.height() - 1; y += globals.windarrowdy)
     for (float x = 0; x <= coordinates.width() - 1; x += globals.windarrowdx)
-    {
-      // The start point
-
-      const int i = static_cast<int>(floor(x));
-      const int j = static_cast<int>(floor(y));
-
-      NFmiPoint xy = NFmiInterpolation::BiLinear(x - i,
-                                                 y - j,
-                                                 coordinates(i, j + 1),
-                                                 coordinates(i + 1, j + 1),
-                                                 coordinates(i, j),
-                                                 coordinates(i + 1, j));
-
-      NFmiPoint xy0 = theArea.WorldXYToXY(xy);
-
-      // Skip rendering if the start point is masked
-      if (IsMasked(xy0, globals.mask))
-        continue;
-
-      // Skip rendering if the start point is way outside the image
-
-      const int safetymargin = 50;
-      if (xy0.X() < -safetymargin || xy0.Y() < -safetymargin ||
-          xy0.X() > img.Width() + safetymargin || xy0.Y() > img.Height() + safetymargin)
-        continue;
-
-      // Render the arrow
-
-      double dir = NFmiInterpolation::ModBiLinear(x - i,
-                                                  y - j,
-                                                  dirvalues.At(i, j + 1, kFloatMissing),
-                                                  dirvalues.At(i + 1, j + 1, kFloatMissing),
-                                                  dirvalues.At(i, j, kFloatMissing),
-                                                  dirvalues.At(i + 1, j, kFloatMissing),
-                                                  360);
-
-      if (dir == kFloatMissing)  // ignore missing
-        continue;
-
-      double speed = NFmiInterpolation::BiLinear(x - i,
-                                                 y - j,
-                                                 speedvalues.At(i, j + 1, kFloatMissing),
-                                                 speedvalues.At(i + 1, j + 1, kFloatMissing),
-                                                 speedvalues.At(i, j, kFloatMissing),
-                                                 speedvalues.At(i + 1, j, kFloatMissing));
-
-      if (speedok && speed == kFloatMissing)  // ignore missing
-        continue;
-
-      // Direction calculations
-
-      const auto latlon = grid->GridToLatLon(x, y);
-
-      const std::optional<double> north = arrow_north(wgs84transformation, latlon);
-
-      if (!north)
-        continue;
-
-      // Render the arrow
-
-      render_wind_arrow(img, theArrow, xy0, latlon, speed, dir, *north);
-    }
+      draw_grid_wind_arrow(img,
+                           theArea,
+                           theArrow,
+                           wgs84transformation,
+                           coordinates,
+                           speedvalues,
+                           dirvalues,
+                           x,
+                           y);
 }
 
 // ----------------------------------------------------------------------

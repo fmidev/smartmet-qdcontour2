@@ -33,7 +33,7 @@ BuildRequires: libpng-devel
 BuildRequires: gdal312-devel
 BuildRequires: smartmet-library-macgyver-devel >= 26.10.16
 BuildRequires: smartmet-library-imagine2-devel >= 26.10.16
-BuildRequires: smartmet-library-imagine2 >= 26.10.17
+BuildRequires: smartmet-library-imagine2 >= 26.10.26
 BuildRequires: smartmet-library-newbase-devel >= 26.10.16
 BuildRequires: smartmet-library-gis-devel >= 26.10.16
 BuildRequires: smartmet-library-trax-devel >= 26.10.16
@@ -48,7 +48,7 @@ Requires: cairomm
 Requires: freetype
 Requires: libjpeg
 Requires: libpng
-Requires: smartmet-library-imagine2 >= 26.10.17
+Requires: smartmet-library-imagine2 >= 26.10.26
 Requires: smartmet-library-newbase >= 26.10.17
 Requires: smartmet-library-trax >= 26.10.17
 Requires: xorg-x11-fonts-misc
@@ -92,6 +92,7 @@ rm -rf $RPM_BUILD_ROOT
 %changelog
 * Mon Oct 26 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.10.26-1.fmi
 - draw_wind_arrows_grid: the arrow of one grid point extracted (cognitive complexity 26)
+- Requires imagine2 26.10.26, which no longer crashes when reading PNG files for symbols, patterns and masks
 
 * Sat Oct 17 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.10.17-1.fmi
 - get_speed_direction: apply the grid north correction only with U/V orientation

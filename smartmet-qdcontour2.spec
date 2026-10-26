@@ -91,6 +91,7 @@ rm -rf $RPM_BUILD_ROOT
 
 %changelog
 * Mon Oct 26 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.10.26-1.fmi
+- Wind arrows from grid oriented U and V components point the right way: the grid north correction had the wrong sign since 22.10.11, and it is now taken from the data grid instead of the image. Arrows are rotated to the north of the image also with uvorientation 0
 - draw_wind_arrows_grid: the arrow of one grid point extracted (cognitive complexity 26)
 - Requires imagine2 26.10.26, which no longer crashes when reading PNG files for symbols, patterns and masks
 

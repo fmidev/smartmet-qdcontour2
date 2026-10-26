@@ -3692,6 +3692,9 @@ void read_param_values(const std::string &theParam,
 // ----------------------------------------------------------------------
 /*!
  * \brief Set the speed and direction of a grid point from the U and V components
+ *
+ * The transformation is from WGS84 to the data, whose grid north the
+ * components are oriented to unless uvorientation is 0.
  */
 // ----------------------------------------------------------------------
 
@@ -3714,7 +3717,7 @@ void set_grid_speed_direction(const Fmi::CoordinateTransformation &transformatio
       {
         auto north = Fmi::OGR::gridNorth(transformation, lon, lat);
         if (north)
-          direction = fmod(180 + *north + FmiDeg(atan2(dx, dy)), 360.0);
+          direction = fmod(360 + 180 - *north + FmiDeg(atan2(dx, dy)), 360.0);
         else
           direction = kFloatMissing;
       }
@@ -3748,6 +3751,9 @@ void read_param_value(const std::string &theParam,
 // ----------------------------------------------------------------------
 /*!
  * \brief The direction at a point from the U and V components
+ *
+ * The transformation is from WGS84 to the data, whose grid north the
+ * components are oriented to unless uvorientation is 0.
  */
 // ----------------------------------------------------------------------
 
@@ -3761,7 +3767,7 @@ float point_uv_direction(const Fmi::CoordinateTransformation &transformation,
 
   auto north = Fmi::OGR::gridNorth(transformation, latlon.X(), latlon.Y());
   if (north)
-    return fmod(180 + *north + FmiDeg(atan2f(dx, dy)), 360.0);
+    return fmod(360 + 180 - *north + FmiDeg(atan2f(dx, dy)), 360.0);
   return kFloatMissing;
 }
 
@@ -3854,16 +3860,17 @@ void get_speed_direction(const Fmi::CoordinateTransformation &transformation,
 
 // ----------------------------------------------------------------------
 /*!
- * \brief The direction of the grid north at the point if U/V orientation is used, otherwise zero
+ * \brief The direction of north in the image at the point
+ *
+ * The transformation is from WGS84 to the image. The arrows are rotated by it
+ * whatever the orientation of the U and V components of the data is.
  */
 // ----------------------------------------------------------------------
 
 std::optional<double> arrow_north(const Fmi::CoordinateTransformation &transformation,
                                   const NFmiPoint &latlon)
 {
-  if (globals.uvorientation)
-    return Fmi::OGR::gridNorth(transformation, latlon.X(), latlon.Y());
-  return 0.0;
+  return Fmi::OGR::gridNorth(transformation, latlon.X(), latlon.Y());
 }
 
 // ----------------------------------------------------------------------
@@ -3959,6 +3966,7 @@ void draw_wind_arrows_points(ImagineXr_or_NFmiImage &img,
   list<NFmiPoint>::const_iterator iter;
 
   Fmi::CoordinateTransformation transformation("WGS84", theArea.SpatialReference());
+  Fmi::CoordinateTransformation datatransformation("WGS84", globals.queryinfo->SpatialReference());
 
   for (iter = globals.arrowpoints.begin(); iter != globals.arrowpoints.end(); ++iter)
   {
@@ -3976,7 +3984,7 @@ void draw_wind_arrows_points(ImagineXr_or_NFmiImage &img,
     float speed = NAN;
 
     get_speed_direction(
-        transformation, latlon, speed_src, speed_dst, direction_src, direction_dst, speed, dir);
+        datatransformation, latlon, speed_src, speed_dst, direction_src, direction_dst, speed, dir);
 
     // Ignore missing values
     if (dir == kFloatMissing || speed == kFloatMissing)
@@ -4103,8 +4111,9 @@ void draw_wind_arrows_grid(ImagineXr_or_NFmiImage &img,
   NFmiDataMatrix<float> dirvalues;
 
   Fmi::CoordinateTransformation wgs84transformation("WGS84", theArea.SpatialReference());
+  Fmi::CoordinateTransformation datatransformation("WGS84", globals.queryinfo->SpatialReference());
 
-  get_speed_direction(wgs84transformation,
+  get_speed_direction(datatransformation,
                       speed_src,
                       speed_dst,
                       direction_src,
@@ -4158,6 +4167,7 @@ void draw_wind_arrows_pixelgrid(ImagineXr_or_NFmiImage &img,
     return;
 
   Fmi::CoordinateTransformation transformation("WGS84", theArea.SpatialReference());
+  Fmi::CoordinateTransformation datatransformation("WGS84", globals.queryinfo->SpatialReference());
 
   for (float y = globals.windarrowsxyy0; y <= img.Height(); y += globals.windarrowsxydy)
     for (float x = globals.windarrowsxyx0; x <= img.Width(); x += globals.windarrowsxydx)
@@ -4178,7 +4188,7 @@ void draw_wind_arrows_pixelgrid(ImagineXr_or_NFmiImage &img,
       float speed = NAN;
 
       get_speed_direction(
-          transformation, latlon, speed_src, speed_dst, direction_src, direction_dst, speed, dir);
+          datatransformation, latlon, speed_src, speed_dst, direction_src, direction_dst, speed, dir);
 
       // Ignore missing values
 

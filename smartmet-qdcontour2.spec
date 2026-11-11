@@ -2,7 +2,7 @@
 %define RPMNAME smartmet-%{BINNAME}
 Summary: %{BINNAME}
 Name: %{RPMNAME}
-Version: 26.10.26
+Version: 26.11.11
 Release: 1%{?dist}.fmi
 License: FMI
 Group: Development/Tools
@@ -90,6 +90,9 @@ rm -rf $RPM_BUILD_ROOT
 
 
 %changelog
+* Wed Nov 11 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.11-1.fmi
+- Fixed typos in messages and comments
+
 * Mon Oct 26 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.10.26-1.fmi
 - Wind arrows from grid oriented U and V components point the right way: the grid north correction had the wrong sign since 22.10.11, and it is now taken from the data grid instead of the image. Arrows are rotated to the north of the image also with uvorientation 0
 - draw_wind_arrows_grid: the arrow of one grid point extracted (cognitive complexity 26)

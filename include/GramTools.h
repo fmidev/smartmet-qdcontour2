@@ -14,7 +14,7 @@
 #ifndef GRAMTOOLS_H
 #define GRAMTOOLS_H
 
-#include "NFmiPath.h"
+#include <imagine2/NFmiPath.h>
 
 namespace GramTools
 {

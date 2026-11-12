@@ -8,20 +8,20 @@
 #include "Globals.h"
 #include "ColorTools.h"
 #include "LazyQueryData.h"
-#include "NFmiEsriBox.h"
+#include <imagine2/NFmiEsriBox.h>
 #include "TimeTools.h"
 
 #ifdef IMAGINE_WITH_CAIRO
-#include "ImagineXr.h"
+#include <imagine2/ImagineXr.h>
 #else
-#include "NFmiFace.h"
-#include "NFmiFreeType.h"
+#include <imagine2/NFmiFace.h>
+#include <imagine2/NFmiFreeType.h>
 #endif
 
-#include "NFmiAreaFactory.h"
-#include "NFmiPath.h"
-#include "NFmiSettings.h"
-#include "NFmiTime.h"
+#include <newbase/NFmiAreaFactory.h>
+#include <imagine2/NFmiPath.h>
+#include <newbase/NFmiSettings.h>
+#include <newbase/NFmiTime.h>
 #include <string>
 
 using NFmiSettings::Optional;

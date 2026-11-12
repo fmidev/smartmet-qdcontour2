@@ -7,7 +7,7 @@
 #ifndef PATHADAPTER_H
 #define PATHADAPTER_H
 
-#include "NFmiPath.h"
+#include <imagine2/NFmiPath.h>
 
 class PathAdapter
 {

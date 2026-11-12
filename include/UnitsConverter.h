@@ -8,8 +8,8 @@
 #ifndef UNITSCONVERTER_H
 #define UNITSCONVERTER_H
 
-#include "NFmiDataMatrix.h"
-#include "NFmiParameterName.h"
+#include <newbase/NFmiDataMatrix.h>
+#include <newbase/NFmiParameterName.h>
 #include <string>
 #include <vector>
 

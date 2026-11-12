@@ -6,7 +6,7 @@
 // ======================================================================
 
 #include "ContourSpec.h"
-#include "NFmiColorTools.h"
+#include <imagine2/NFmiColorTools.h>
 #include "NoiseTools.h"
 
 // ----------------------------------------------------------------------

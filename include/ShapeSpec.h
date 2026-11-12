@@ -16,7 +16,7 @@
 
 // <imagine/NFmixxx.h> won't be good for Windows compilation off cvs checkout dir.
 //
-#include "NFmiColorTools.h"
+#include <imagine2/NFmiColorTools.h>
 
 class ShapeSpec
 {

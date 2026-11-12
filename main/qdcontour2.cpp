@@ -18,12 +18,12 @@
 #include "TimeTools.h"
 
 #ifdef IMAGINE_WITH_CAIRO
-#include "ImagineXr.h"
+#include <imagine2/ImagineXr.h>
 typedef ImagineXr ImagineXr_or_NFmiImage;
 #else
-#include "NFmiFace.h"
-#include "NFmiFreeType.h"
-#include "NFmiImage.h"
+#include <imagine2/NFmiFace.h>
+#include <imagine2/NFmiFreeType.h>
+#include <imagine2/NFmiImage.h>
 typedef Imagine::NFmiImage ImagineXr_or_NFmiImage;
 #endif
 

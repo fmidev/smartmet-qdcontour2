@@ -7,12 +7,12 @@
 #ifndef IMAGECACHE_H
 #define IMAGECACHE_H
 
-#include "imagine-config.h"
+#include <imagine2/imagine-config.h>
 #ifdef IMAGINE_WITH_CAIRO
-#include "ImagineXr.h"
+#include <imagine2/ImagineXr.h>
 #endif
 
-#include "NFmiImage.h"
+#include <imagine2/NFmiImage.h>
 #include <map>
 #include <string>
 

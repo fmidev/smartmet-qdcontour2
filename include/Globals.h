@@ -17,15 +17,15 @@
 #include "ShapeSpec.h"
 #include "UnitsConverter.h"
 
-#include "imagine-config.h"
+#include <imagine2/imagine-config.h>
 #ifdef IMAGINE_WITH_CAIRO
 #include <imagine2/ImagineXr.h>
 #else
 #include <imagine/NFmiColorTools.h>
 #endif
 
-#include "NFmiImage.h"
-#include "NFmiPath.h"
+#include <imagine2/NFmiImage.h>
+#include <imagine2/NFmiPath.h>
 #include <newbase/NFmiArea.h>
 #include <newbase/NFmiPoint.h>
 #include <list>

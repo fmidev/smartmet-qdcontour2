@@ -9,6 +9,7 @@
 #include "ContourCache.h"
 #include "DataMatrixAdapter.h"
 #include "LazyQueryData.h"
+#include <trax/InterpolationType.h>
 #include <boost/make_shared.hpp>
 #include <boost/numeric/conversion/cast.hpp>
 #include <geos/geom/GeometryFactory.h>

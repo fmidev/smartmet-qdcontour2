@@ -18,6 +18,7 @@
 #include "TimeTools.h"
 
 #ifdef IMAGINE_WITH_CAIRO
+#include <newbase/NFmiDataModifierAvg.h>
 #include <imagine2/ImagineXr.h>
 typedef ImagineXr ImagineXr_or_NFmiImage;
 #else

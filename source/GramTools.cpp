@@ -5,6 +5,7 @@
  */
 // ======================================================================
 
+#include <newbase/NFmiPoint.h>
 #include "GramTools.h"
 
 #include "UnitsConverter.h"

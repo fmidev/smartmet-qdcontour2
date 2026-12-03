@@ -3,7 +3,7 @@
 Summary: %{BINNAME}
 Name: %{RPMNAME}
 Version: 26.12.3
-Release: 1%{?dist}.fmi
+Release: 2%{?dist}.fmi
 License: FMI
 Group: Development/Tools
 URL: http://www.weatherproof.fi
@@ -34,7 +34,7 @@ BuildRequires: gdal312-devel
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
 BuildRequires: smartmet-library-imagine2-devel >= 26.12.3
 BuildRequires: smartmet-library-imagine2 >= 26.12.3
-BuildRequires: smartmet-library-newbase-devel >= 26.12.3
+BuildRequires: smartmet-library-newbase-devel >= 26.12.3-2
 BuildRequires: smartmet-library-gis-devel >= 26.12.3
 BuildRequires: smartmet-library-trax-devel >= 26.12.3
 BuildRequires: zlib-devel
@@ -49,7 +49,7 @@ Requires: freetype
 Requires: libjpeg
 Requires: libpng
 Requires: smartmet-library-imagine2 >= 26.12.3
-Requires: smartmet-library-newbase >= 26.12.3
+Requires: smartmet-library-newbase >= 26.12.3-2
 Requires: smartmet-library-trax >= 26.12.3
 Requires: xorg-x11-fonts-misc
 Requires: zlib
@@ -59,7 +59,7 @@ Provides: qdcontour2
 #TestRequires: smartmet-library-trax >= 26.12.3
 #TestRequires: smartmet-fonts
 #TestRequires: smartmet-utils-devel >= 26.6.24
-#TestRequires: smartmet-library-newbase-devel >= 26.12.3
+#TestRequires: smartmet-library-newbase-devel >= 26.12.3-2
 #TestRequires: ImageMagick
 #TestRequires: bc
 #TestRequires: xorg-x11-fonts-misc
@@ -90,6 +90,9 @@ rm -rf $RPM_BUILD_ROOT
 
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-2.fmi
+- Rebuilt against newbase 26.12.3-2, whose NFmiCommentStripper (base of NFmiPreProcessor) has a new member
+
 * Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-1.fmi
 - Repackaged due to the ABI change of the date library in macgyver
 

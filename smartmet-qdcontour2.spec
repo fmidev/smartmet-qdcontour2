@@ -2,7 +2,7 @@
 %define RPMNAME smartmet-%{BINNAME}
 Summary: %{BINNAME}
 Name: %{RPMNAME}
-Version: 26.11.13
+Version: 26.12.3
 Release: 1%{?dist}.fmi
 License: FMI
 Group: Development/Tools
@@ -31,12 +31,12 @@ BuildRequires: glibc-devel
 BuildRequires: libjpeg-devel
 BuildRequires: libpng-devel
 BuildRequires: gdal312-devel
-BuildRequires: smartmet-library-macgyver-devel >= 26.10.16
-BuildRequires: smartmet-library-imagine2-devel >= 26.10.16
-BuildRequires: smartmet-library-imagine2 >= 26.10.26
-BuildRequires: smartmet-library-newbase-devel >= 26.10.16
-BuildRequires: smartmet-library-gis-devel >= 26.10.16
-BuildRequires: smartmet-library-trax-devel >= 26.10.16
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
+BuildRequires: smartmet-library-imagine2-devel >= 26.12.3
+BuildRequires: smartmet-library-imagine2 >= 26.12.3
+BuildRequires: smartmet-library-newbase-devel >= 26.12.3
+BuildRequires: smartmet-library-gis-devel >= 26.12.3
+BuildRequires: smartmet-library-trax-devel >= 26.12.3
 BuildRequires: zlib-devel
 BuildRequires: cairomm-devel
 BuildRequires: gcc-c++
@@ -48,18 +48,18 @@ Requires: cairomm
 Requires: freetype
 Requires: libjpeg
 Requires: libpng
-Requires: smartmet-library-imagine2 >= 26.10.26
-Requires: smartmet-library-newbase >= 26.10.17
-Requires: smartmet-library-trax >= 26.10.17
+Requires: smartmet-library-imagine2 >= 26.12.3
+Requires: smartmet-library-newbase >= 26.12.3
+Requires: smartmet-library-trax >= 26.12.3
 Requires: xorg-x11-fonts-misc
 Requires: zlib
 Provides: qdcontour2
 #TestRequires: gcc-c++
-#TestRequires: smartmet-library-macgyver-devel >= 26.10.16
-#TestRequires: smartmet-library-trax >= 26.10.17
+#TestRequires: smartmet-library-macgyver-devel >= 26.12.3
+#TestRequires: smartmet-library-trax >= 26.12.3
 #TestRequires: smartmet-fonts
 #TestRequires: smartmet-utils-devel >= 26.6.24
-#TestRequires: smartmet-library-newbase-devel
+#TestRequires: smartmet-library-newbase-devel >= 26.12.3
 #TestRequires: ImageMagick
 #TestRequires: bc
 #TestRequires: xorg-x11-fonts-misc
@@ -90,6 +90,9 @@ rm -rf $RPM_BUILD_ROOT
 
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-1.fmi
+- Repackaged due to the ABI change of the date library in macgyver
+
 * Fri Nov 13 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.13-1.fmi
 - Added includes no longer provided indirectly by SmartMet library headers
 
